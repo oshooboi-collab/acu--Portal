@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACU e-Portal | Student Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a6b3c;
+    --green-dark: #124d2c;
+    --green-light: #228B50;
+    --gold: #c9921a;
+    --gold-light: #e8a820;
+    --red: #c0392b;
+    --red-light: #e74c3c;
+    --bg: #f4f1eb;
+    --white: #ffffff;
+    --panel: #ffffff;
+    --border: #d5cfc4;
+    --muted: #7a7168;
+    --text: #1e1a14;
+    --text-light: #4a4540;
+    --yellow: #e67e22;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ---- TOP BAR ---- */
+  .top-bar {
+    background: var(--green-dark);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.72rem;
+    padding: 6px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    letter-spacing: 0.3px;
+  }
+  .top-bar a { color: rgba(255,255,255,0.7); text-decoration: none; }
+
+  /* ---- HEADER ---- */
+  header {
+    background: var(--green);
+    padding: 0 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0;
+  }
+
+  .acu-crest {
+    width: 64px;
+    height: 64px;
+    background: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    border: 3px solid var(--gold);
+  }
+
+  .header-text { flex: 1; }
+
+  .uni-name {
+    font-family: 'Merriweather', serif;
+    font-weight: 900;
+    font-size: 1.25rem;
+    color: #fff;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+  }
+
+  .uni-sub {
+    color: rgba(255,255,255,0.65);
+    font-size: 0.78rem;
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+  }
+
+  .portal-label {
+    background: var(--gold);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    background: var(--green-dark);
+    border-bottom: 3px solid var(--gold);
+  }
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+  }
+  .nav-item {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.82rem;
+    padding: 10px 18px;
+    cursor: default;
+    font-weight: 500;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    transition: background 0.2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.05); }
+  .nav-item.active { color: #fff; background: rgba(255,255,255,0.1); border-bottom: 3px solid var(--gold); margin-bottom: -3px; }
+
+  /* ---- NOTICE BANNER ---- */
+  .notice-banner {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-left: 5px solid var(--gold);
+    max-width: 900px;
+    margin: 28px auto 0;
+    padding: 16px 20px;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    display: none;
+  }
+  .notice-banner .notice-title {
+    font-weight: 700;
+    color: var(--green-dark);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .notice-banner p { color: var(--text-light); }
+  .notice-banner .email-link { color: var(--green); font-weight: 600; }
+
+  /* ---- LOGIN SCREEN ---- */
+  #login-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 180px);
+    padding: 40px 24px;
+  }
+
+  .login-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--green);
+    border-radius: 6px;
+    padding: 40px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  .login-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .login-header h2 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.2rem;
+    color: var(--green-dark);
+    margin-bottom: 6px;
+  }
+  .login-header p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .field-group { margin-bottom: 18px; }
+  .field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fafaf8;
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(26,107,60,0.1);
+    background: #fff;
+  }
+  input::placeholder { color: #bbb; }
+
+  .login-btn {
+    width: 100%;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    padding: 13px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+  .login-btn:hover { background: var(--green-light); transform: translateY(-1px); }
+  .login-btn:active { transform: translateY(0); }
+
+  .login-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 18px;
+    line-height: 1.6;
+  }
+  .error-msg {
+    background: #fdf0f0;
+    border: 1px solid #f5c6c6;
+    border-radius: 4px;
+    color: var(--red);
+    font-size: 0.82rem;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  /* ---- LOADING ---- */
+  #loading-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 180px);
+    gap: 18px;
+  }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 4px solid #ddd;
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-label { font-size: 0.85rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .loading-matric { font-weight: 700; color: var(--green-dark); font-size: 1rem; }
+  .loading-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .loading-step { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 8px; opacity: 0; }
+  .loading-step.visible { opacity: 1; transition: opacity 0.4s; }
+  .step-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+
+  /* ---- RESULTS SCREEN ---- */
+  #results-screen {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+    animation: fadeIn 0.5s ease forwards;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .breadcrumb span { color: var(--green); }
+
+  /* Student info bar */
+  .student-bar {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--green);
+    border-radius: 4px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .student-info-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 3px; }
+  .student-info-val { font-weight: 700; color: var(--green-dark); font-size: 0.95rem; }
+
+  /* Alert */
+  .alert-box {
+    background: #fdf3f2;
+    border: 1px solid #f5c6c0;
+    border-left: 5px solid var(--red);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+  .alert-box .alert-title { font-weight: 700; color: var(--red); margin-bottom: 6px; font-size: 0.92rem; }
+  .alert-box .email-link { color: var(--green); font-weight: 600; }
+
+  /* Section header */
+  .section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1rem;
+    color: var(--green-dark);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-badge {
+    background: var(--green);
+    color: #fff;
+    font-size: 0.65rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Course card */
+  .course-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .course-card-header {
+    background: var(--green-dark);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .course-code-label { font-size: 0.7rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; }
+  .course-code-val { font-family: 'Merriweather', serif; font-size: 1.2rem; font-weight: 700; }
+  .course-name-label { font-size: 0.7rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; }
+  .course-name-val { font-size: 0.95rem; font-weight: 600; }
+  .course-units { background: var(--gold); color: #fff; font-weight: 700; font-size: 0.8rem; padding: 6px 14px; border-radius: 3px; text-align: center; }
+  .course-units-label { font-size: 0.65rem; font-weight: 400; opacity: 0.85; }
+
+  /* Score breakdown table */
+  .score-table { width: 100%; border-collapse: collapse; }
+  .score-table th {
+    background: #f7f5f0;
+    text-align: left;
+    padding: 11px 20px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .score-table td {
+    padding: 14px 20px;
+    font-size: 0.92rem;
+    border-bottom: 1px solid #f0ece4;
+    color: var(--text);
+  }
+  .score-table tr:last-child td { border-bottom: none; }
+
+  .score-num { font-weight: 700; font-size: 1.05rem; }
+  .score-num.bad { color: var(--red); }
+  .score-num.mid { color: var(--yellow); }
+  .score-num.ok { color: var(--green); }
+
+  .max-label { font-size: 0.78rem; color: var(--muted); }
+
+  /* Total row */
+  .total-row td { background: #fdf3f2; border-top: 2px solid var(--red); font-weight: 700; }
+
+  /* Grade tag */
+  .grade-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 3px;
+    font-weight: 800;
+    font-size: 1rem;
+    font-family: 'Merriweather', serif;
+  }
+  .grade-tag.F { background: #fdf3f2; color: var(--red); border: 1px solid #f5c6c0; }
+  .grade-tag.E { background: #fff8e1; color: var(--yellow); border: 1px solid #ffe082; }
+
+  .status-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-pill.fail { background: #fdf3f2; color: var(--red); border: 1px solid #f5c6c0; }
+
+  /* Remark box */
+  .remark-box {
+    background: #fdf3f2;
+    border: 1px solid #f5c6c0;
+    border-radius: 0 0 6px 6px;
+    padding: 14px 20px;
+    font-size: 0.85rem;
+    color: var(--red);
+    line-height: 1.6;
+    border-top: 1px solid #f5c6c0;
+  }
+  .remark-box strong { font-weight: 700; }
+
+  /* Countdown */
+  .countdown-wrap {
+    text-align: center;
+    margin-top: 36px;
+    padding: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .countdown-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  #countdown { font-family: 'Merriweather', serif; font-size: 2rem; font-weight: 900; color: var(--red); }
+
+  /* ---- REVEAL ---- */
+  #reveal-screen {
+    display: none;
+    text-align: center;
+    padding: 80px 20px;
+    animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .emoji-big { font-size: 5rem; display: block; margin-bottom: 24px; }
+
+  #reveal-screen h2 {
+    font-family: 'Merriweather', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: var(--green-dark);
+  }
+  #reveal-screen .sub { color: var(--muted); font-size: 1rem; max-width: 420px; margin: 0 auto 32px; line-height: 1.7; }
+
+  .real-result-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    background: #f0faf5;
+    border: 2px solid var(--green);
+    border-radius: 8px;
+    padding: 20px 36px;
+  }
+  .real-result-label { color: var(--green); font-size: 0.88rem; font-weight: 600; }
+  .real-result-val { font-family: 'Merriweather', serif; font-size: 2rem; font-weight: 900; color: var(--green-dark); }
+
+  /* Footer */
+  footer {
+    background: var(--green-dark);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    font-size: 0.75rem;
+    padding: 16px;
+    margin-top: 40px;
+  }
+  footer span { color: rgba(255,255,255,0.8); }
+
+  @media (max-width: 600px) {
+    .header-inner { flex-wrap: wrap; }
+    .student-bar { flex-direction: column; align-items: flex-start; }
+    .course-card-header { flex-direction: column; gap: 10px; align-items: flex-start; }
+    .uni-name { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <span>Ajayi Crowther University, Oyo — Student Academic Portal</span>
+  <span>Session: 2024/2025</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="acu-crest">🏛️</div>
+    <div class="header-text">
+      <div class="uni-name">Ajayi Crowther University</div>
+      <div class="uni-sub">STUDENT ACADEMIC INFORMATION SYSTEM (SAIS) · e-Portal</div>
+    </div>
+    <div class="portal-label">Results Portal</div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-item">Home</div>
+    <div class="nav-item active">My Results</div>
+    <div class="nav-item">Course Registration</div>
+    <div class="nav-item">Student Profile</div>
+    <div class="nav-item">Fees & Payments</div>
+  </div>
+</nav>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>BCH 201 Result Portal</h2>
+      <p>Enter your matriculation number and date of birth to view your result for <strong>BCH 201</strong> — Biochemistry II.</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="error-msg" id="error-msg">⚠ Please enter a valid matriculation number.</div>
+
+    <div class="field-group">
+      <label class="field-label">Matriculation Number</label>
+      <input type="text" id="matric-input" placeholder="e.g. ACU/2021/BCH/001" maxlength="20" />
+    </div>
+    <div class="field-group">
+      <label class="field-label">Date of Birth (Verification)</label>
+      <input type="text" id="dob-input" placeholder="DD/MM/YYYY" maxlength="10" />
+    </div>
+
+    <button class="login-btn" onclick="handleLogin()">View My Result →</button>
+    <div class="login-note">🔒 Your result is confidential. Unauthorised access is prohibited under ACU Academic Policy.</div>
+  </div>
+</div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="spinner"></div>
+  <div class="loading-label">Authenticating student</div>
+  <div class="loading-matric" id="loading-matric-display"></div>
+  <div class="loading-steps">
+    <div class="loading-step" id="step1"><div class="step-dot"></div> Verifying matriculation number...</div>
+    <div class="loading-step" id="step2"><div class="step-dot"></div> Fetching BCH 201 score sheet...</div>
+    <div class="loading-step" id="step3"><div class="step-dot"></div> Compiling CA and examination scores...</div>
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="results-screen">
+
+  <div class="notice-banner" id="notice-banner">
+    <div class="notice-title">📢 Notice from the Course Lecturer — BCH 201</div>
+    <p>
+      Dear Students,<br><br>
+      The results for <strong>BCH 201 (Biochemistry II)</strong> — 2024/2025 Academic Session have been released. Please review your Continuous Assessment (CA) and Final Examination scores carefully.<br><br>
+      If you have any complaint or discrepancy regarding your score, kindly send a formal email to the course lecturer directly at:
+      <strong><span class="email-link">bch201.complaints@acu-academics.edu.ng</span></strong>
+      within <strong>5 working days</strong> of this release. Complaints will not be entertained after this period.<br><br>
+      — <em>Dr. A. O. Adeleke, Dept. of Biochemistry, Faculty of Natural Sciences</em>
+    </p>
+  </div>
+
+  <br>
+
+  <div class="breadcrumb">
+    Home › My Results › <span>BCH 201 — 2024/2025 Session</span>
+  </div>
+
+  <!-- Student bar -->
+  <div class="student-bar">
+    <div>
+      <div class="student-info-label">Matriculation Number</div>
+      <div class="student-info-val" id="results-matric">—</div>
+    </div>
+    <div>
+      <div class="student-info-label">Department</div>
+      <div class="student-info-val">Biochemistry</div>
+    </div>
+    <div>
+      <div class="student-info-label">Faculty</div>
+      <div class="student-info-val">Natural Sciences</div>
+    </div>
+    <div>
+      <div class="student-info-label">Level</div>
+      <div class="student-info-val">200 Level</div>
+    </div>
+    <div>
+      <div class="student-info-label">Session</div>
+      <div class="student-info-val">2024/2025</div>
+    </div>
+  </div>
+
+  <!-- Alert -->
+  <div class="alert-box">
+    <div class="alert-title">⚠ Academic Performance Alert</div>
+    Your result for <strong>BCH 201</strong> has been flagged by the Examination and Records Office. Your combined score falls below the minimum pass mark of <strong>45/100</strong>. 
+    Please contact your academic advisor immediately. For score-related complaints, email <span class="email-link">bch201.complaints@acu-academics.edu.ng</span> within 5 working days.
+  </div>
+
+  <!-- Section -->
+  <div class="section-title">
+    Course Result — 2024/2025 Second Semester
+    <span class="section-badge">Official</span>
+  </div>
+
+  <!-- Course card -->
+  <div class="course-card">
+    <div class="course-card-header">
+      <div>
+        <div class="course-code-label">Course Code</div>
+        <div class="course-code-val">BCH 201</div>
+      </div>
+      <div>
+        <div class="course-name-label">Course Title</div>
+        <div class="course-name-val">Biochemistry II</div>
+      </div>
+      <div class="course-units">
+        <div>3</div>
+        <div class="course-units-label">Credit Units</div>
+      </div>
+    </div>
+
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th>Assessment Component</th>
+          <th>Score Obtained</th>
+          <th>Maximum Mark</th>
+          <th>Percentage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>Continuous Assessment (CA)</strong><br>
+            <span style="font-size:0.78rem;color:var(--muted)">Tests, Assignments & Practicals</span>
+          </td>
+          <td><span class="score-num bad" id="ca-score">—</span></td>
+          <td><span class="max-label">30 marks</span></td>
+          <td><span class="score-num bad" id="ca-pct">—</span></td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Final Examination</strong><br>
+            <span style="font-size:0.78rem;color:var(--muted)">End of Semester Written Exam</span>
+          </td>
+          <td><span class="score-num bad" id="exam-score">—</span></td>
+          <td><span class="max-label">70 marks</span></td>
+          <td><span class="score-num bad" id="exam-pct">—</span></td>
+        </tr>
+        <tr class="total-row">
+          <td><strong>Total Score</strong></td>
+          <td><span class="score-num bad" id="total-score">—</span></td>
+          <td><span class="max-label">100 marks</span></td>
+          <td>
+            <span class="grade-tag F" id="grade-tag">F</span>
+            &nbsp;
+            <span class="status-pill fail">FAILED</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="remark-box">
+      <strong>Examiner's Remark:</strong> Student scored below the minimum pass mark of 45%. You are required to sit a supplementary examination. Report to the Department of Biochemistry to complete the necessary paperwork. Deadline: <strong>2 weeks from result release date.</strong>
+    </div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="countdown-wrap">
+    <div class="countdown-label">This page will auto-refresh in (seconds)</div>
+    <div id="countdown">5</div>
+  </div>
+</div>
+
+<!-- REVEAL SCREEN -->
+<div id="reveal-screen">
+  <span class="emoji-big">🎉</span>
+  <h2>April Fools! 😂</h2>
+  <p class="sub">
+    Calm down — those scores aren't real! You didn't fail BCH 201 (hopefully 😅).<br>
+    Happy April 1st from your favourite coursemate. 🐟
+  </p>
+  <div class="real-result-box">
+    <div>
+      <div class="real-result-label">Your actual grade</div>
+      <div class="real-result-val">You're Fine 🎓</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>Ajayi Crowther University</span> · Oyo, Oyo State, Nigeria · Student Academic Information System (SAIS) · © 2025
+</footer>
+
+<script>
+  // Fake scores — deliberately terrible
+  const CA_SCORE = 6;    // out of 30
+  const EXAM_SCORE = 17; // out of 70
+  const TOTAL = CA_SCORE + EXAM_SCORE;
+
+  function pct(score, max) {
+    return ((score / max) * 100).toFixed(1) + '%';
+  }
+
+  function handleLogin() {
+    const matric = document.getElementById('matric-input').value.trim();
+    const error = document.getElementById('error-msg');
+
+    if (matric.length < 4) {
+      error.style.display = 'block';
+      return;
+    }
+    error.style.display = 'none';
+
+    // Switch to loading
+    document.getElementById('login-screen').style.display = 'none';
+    const loading = document.getElementById('loading-screen');
+    loading.style.display = 'flex';
+    document.getElementById('loading-matric-display').textContent = matric.toUpperCase();
+
+    // Staggered loading steps
+    setTimeout(() => document.getElementById('step1').classList.add('visible'), 400);
+    setTimeout(() => document.getElementById('step2').classList.add('visible'), 1100);
+    setTimeout(() => document.getElementById('step3').classList.add('visible'), 1900);
+
+    setTimeout(() => {
+      loading.style.display = 'none';
+
+      // Populate scores
+      document.getElementById('results-matric').textContent = matric.toUpperCase();
+      document.getElementById('ca-score').textContent = CA_SCORE + '/30';
+      document.getElementById('exam-score').textContent = EXAM_SCORE + '/70';
+      document.getElementById('total-score').textContent = TOTAL + '/100';
+      document.getElementById('ca-pct').textContent = pct(CA_SCORE, 30);
+      document.getElementById('exam-pct').textContent = pct(EXAM_SCORE, 70);
+
+      // Show results
+      const results = document.getElementById('results-screen');
+      results.style.display = 'block';
+      document.getElementById('notice-banner').style.display = 'block';
+
+      // Countdown
+      let count = 30;
+      const el = document.getElementById('countdown');
+      const interval = setInterval(() => {
+        count--;
+        if (count <= 0) {
+          clearInterval(interval);
+          el.textContent = '🎉';
+          setTimeout(() => {
+            results.style.display = 'none';
+            document.querySelector('footer').style.display = 'none';
+            document.getElementById('reveal-screen').style.display = 'block';
+          }, 500);
+        } else {
+          el.textContent = count;
+        }
+      }, 1000);
+
+    }, 2800);
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+
+</body>
+</html>
